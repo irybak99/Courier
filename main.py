@@ -3,6 +3,8 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 import opendota
+import asyncio
+import services
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
@@ -30,8 +32,13 @@ async def search(request: Request, query: str):
 @app.get("/profile/{account_id}")
 async def profile(request: Request, account_id: int):
     try:
-        player = await opendota.get_player(account_id)
-        wl = await opendota.get_winloss(account_id)
+        player, wl, player_heroes, recent, heroes = await asyncio.gather(
+            opendota.get_player(account_id),
+            opendota.get_winloss(account_id),
+            opendota.get_player_heroes(account_id),
+            opendota.get_recent_matches(account_id),
+            opendota.get_heroes(),
+        )
     except opendota.OpenDotaError as e:
         return templates.TemplateResponse(
             request, "index.html", {"error": str(e)}, status_code=502
@@ -52,8 +59,11 @@ async def profile(request: Request, account_id: int):
         "profile.html",
         {
             "name": player["profile"]["personaname"],
+            "avatar": player["profile"].get("avatarfull"),
             "win": wl["win"],
             "lose": wl["lose"],
             "winrate": winrate,
+            "top_heroes": services.build_top_heroes(player_heroes, heroes),
+            "matches": services.build_recent_matches(recent, heroes),
         },
     )

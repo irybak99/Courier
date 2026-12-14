@@ -2,13 +2,62 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Dota Analyzer</title>
+    <title>{{ name }} — Dota Analyzer</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        header { display: flex; align-items: center; gap: 1rem; }
+        header img { width: 80px; height: 80px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+        th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #ddd; }
+        .hero { display: flex; align-items: center; gap: 8px; }
+        .hero img { height: 28px; border-radius: 3px; }
+        .win { color: #1a8f3c; font-weight: 600; }
+        .loss { color: #c62828; font-weight: 600; }
+    </style>
 </head>
-<p><a href="/">← Nowe wyszukiwanie</a></p>
 <body>
-    <h1>{{ name }}</h1>
-    <p>Wins: {{ win }}</p>
-    <p>Loses: {{ lose }}</p>
-    <p>Winrate: {{ winrate }}%</p>
+    <header>
+        {% if avatar %}<img src="{{ avatar }}" alt="">{% endif %}
+        <div>
+            <h1>{{ name }}</h1>
+            <p>{{ win }} wygrane / {{ lose }} przegrane — winrate <strong>{{ winrate }}%</strong></p>
+        </div>
+    </header>
+
+    <h2>Top Postacie</h2>
+    <table>
+        <tr><th>Postać</th><th>Gry</th><th>Wygrane</th><th>Winrate</th></tr>
+        {% for h in top_heroes %}
+        <tr>
+            <td><div class="hero">
+                {% if h.img %}<img src="{{ h.img }}" alt="">{% endif %}
+                {{ h.name }}
+            </div></td>
+            <td>{{ h.games }}</td>
+            <td>{{ h.win }}</td>
+            <td>{{ h.winrate }}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Ostatnie mecze</h2>
+    <table>
+        <tr><th>Postać</th><th>Wynik</th><th>K/D/A</th><th>Długość rozgrywki</th><th>Tryb</th><th>Data</th></tr>
+        {% for m in matches %}
+        <tr>
+            <td><div class="hero">
+                {% if m.img %}<img src="{{ m.img }}" alt="">{% endif %}
+                {{ m.name }}
+            </div></td>
+            <td class="{{ 'win' if m.won else 'loss' }}">{{ 'Wygrana' if m.won else 'Przegrana' }}</td>
+            <td>{{ m.kda }}</td>
+            <td>{{ m.duration }}</td>
+            <td>{{ m.mode }}</td>
+            <td><a href="https://www.opendota.com/matches/{{ m.match_id }}" target="_blank">{{ m.date }}</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="/">← Nowe wyszukiwanie</a></p>
 </body>
 </html>
