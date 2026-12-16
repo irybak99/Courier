@@ -40,3 +40,20 @@ def parse_account_id(query: str) -> int | None:
     if number > STEAM64_OFFSET:  # To jest identyfikator Steam64; przekonwertujmy go na identyfikator znajomego (Friend ID).
         number -= STEAM64_OFFSET
     return number
+
+_heroes_cache: dict | None = None
+
+async def get_heroes():
+    """Referencja do obiektu typu „hero”. Pobieramy raz i przechowujemy w pamięci."""
+    global _heroes_cache
+    if _heroes_cache is None:
+        _heroes_cache = await _get("/constants/heroes")
+    return _heroes_cache
+
+
+async def get_player_heroes(account_id: int):
+    return await _get(f"/players/{account_id}/heroes")
+
+
+async def get_recent_matches(account_id: int):
+    return await _get(f"/players/{account_id}/recentMatches")
