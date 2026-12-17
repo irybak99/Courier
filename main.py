@@ -5,6 +5,7 @@ from fastapi.templating import Jinja2Templates
 import opendota
 import asyncio
 import services
+import analysis
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
@@ -51,8 +52,7 @@ async def profile(request: Request, account_id: int):
             status_code=404,
         )
 
-    total = wl["win"] + wl["lose"]
-    winrate = round(wl["win"] / total * 100, 1) if total else 0
+    winrate = analysis.winrate(wl["win"], wl["win"] + wl["lose"])
 
     return templates.TemplateResponse(
         request,
