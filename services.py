@@ -1,4 +1,5 @@
 from datetime import datetime
+import analysis
 
 IMAGE_HOST = "https://cdn.cloudflare.steamstatic.com"
 
@@ -32,7 +33,7 @@ def build_top_heroes(player_heroes: list, heroes: dict, limit: int = 10) -> list
             **info,
             "games": h["games"],
             "win": h["win"],
-            "winrate": round(h["win"] / h["games"] * 100, 1),
+            "winrate": analysis.winrate(h["win"], h["games"]),
         })
         if len(result) == limit:
             break
